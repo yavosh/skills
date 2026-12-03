@@ -19,6 +19,20 @@ report that the review was your own.
 Your job is understanding the issue, designing the plan, judging the reviewer's
 findings, and owning git state. Do not delegate the plan or finding triage.
 
+## Review findings
+
+When reviewing code, a plan, or a PR or MR, or scoring review comments, rate
+each finding:
+
+- **P0 — Blocker.** Must fix before merge.
+- **P1 — Important.** A real problem. The fix can wait.
+- **P2 — Good to have.** An improvement, a performance gain, or a docs or naming fix.
+- **P3 — Nit.** Style or taste.
+
+Rate by impact, not by type. A doc error or a slow path that can cause an outage
+is P0 or P1. Start each finding with its level and sort findings from P0 to P3.
+Use these rules in every review round, triage, PR body, and final report.
+
 ## 0. Preconditions (check once, up front)
 
 - `git rev-parse --git-dir` — is this a git repo?
@@ -296,11 +310,14 @@ limitation. Prompt the reviewer to challenge the change:
   raise nothing that is only a personal preference.
 - Demand a verdict: **APPROVE / APPROVE WITH NITS / REQUEST CHANGES**, with
   `file:line`, a concrete failing input, and a suggested fix for each finding.
+- Give the reviewer the review findings rubric above. Require severity levels
+  and sorting for all findings.
 - Tell it its final message is the report — it does not talk to the user.
 
 ### b. You triage the findings
 
-This step is yours. Do not forward the review to the coder unchanged. For each
+This step is yours. Do not forward the review to the coder unchanged. Verify
+each finding's severity by impact before deciding its disposition. For each
 finding decide one of:
 
 - **Fix** — real, and in scope. Goes to the coder.
@@ -340,6 +357,7 @@ Leave the loop when **any** of these is true:
 open the PR, and put the unresolved findings in the PR body and the report,
 marked clearly as **unresolved after 3 rounds**. A stuck loop is a signal that
 the plan was wrong — say that in the report.
+Mark any unresolved P0 finding as a blocker that must be fixed before merge.
 
 ## 9. Push and PR
 
