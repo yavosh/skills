@@ -19,6 +19,20 @@ report that the review was your own.
 Your job is understanding the issue, designing the plan, judging the reviewer's
 findings, and owning git state. Do not delegate the plan or finding triage.
 
+## Review findings
+
+When reviewing code, a plan, or a PR or MR, or scoring review comments, rate
+each finding:
+
+- **P0 — Blocker.** Must fix before merge.
+- **P1 — Important.** A real problem. The fix can wait.
+- **P2 — Good to have.** An improvement, a performance gain, or a docs or naming fix.
+- **P3 — Nit.** Style or taste.
+
+Rate by impact, not by type. A doc error or a slow path that can cause an outage
+is P0 or P1. Start each finding with its level and sort findings from P0 to P3.
+Use these rules in every review round, triage, PR body, and final report.
+
 ## 0. Preconditions (check once, up front)
 
 - `git rev-parse --git-dir` — is this a git repo?
@@ -31,6 +45,9 @@ findings, and owning git state. Do not delegate the plan or finding triage.
 - `git status` — note pre-existing dirt. **Shared checkout hazard:** other
   agent sessions may share this checkout — ignore stray files/dirs that aren't
   yours. Never stage them: add your own files by name, never `git add -A`/`.`.
+  If a file you need or the index already has unrelated edits, use an isolated worktree.
+  If isolation is unavailable, stage only your hunks and inspect the staged diff.
+  Preserve existing staged changes; never include them in your checkpoint commit.
 - You are the **only** writer of git state. Subagents get code and context, not
   commit/PR authority.
 - **Resolve the conventions, project and global.** Read `CLAUDE.md` / `AGENTS.md` /
@@ -79,7 +96,7 @@ Classify as exactly one. The class drives the plan, the gates, and the review.
 |---|---|---|---|
 | **security** | vulnerability, bypass, injection, auth gap, resource exhaustion, leak | the attacker model, and a test that fails before the fix | security ≫ regression > stability |
 | **bug** | wrong output, crash, race, regression from working behaviour | a failing test that reproduces it first | regression ≈ stability > security |
-| **feature** | new capability, new flag, new endpoint | the interface (signature/flag/route), and the default-off path staying byte-identical | regression > stability > security |
+| **feature** | new capability, new flag, new endpoint | the interface (signature/flag/route), and the intended default behavior | regression > stability > security |
 
 Two guards:
 - **Under-specified feature** — if the issue asks for a capability but does not
@@ -229,6 +246,10 @@ invisible to it:
 - `git add` each file by name (never `-A`/`.` — shared checkout), then
   `git status` — **confirm every file your change touched is staged** and
   nothing stray is. A forgotten `git add` ships an incomplete PR.
+  For files with unrelated edits, stage only your hunks as required in step 0.
+  Inspect `git diff --cached` before committing, including any pre-existing staged files.
+  If unrelated staged changes remain and isolation is unavailable, leave your work uncommitted.
+  Report the blocker.
 - **Subject format:** the convention recorded in step 0 wins (many repos
   want the issue key first: `ABC-123: short description`). With no stated
   convention, mirror `git log --oneline -20`; if that is inconsistent too, use
@@ -266,7 +287,7 @@ limitation. Prompt the reviewer to challenge the change:
   - **Security** — can it still be exploited? bypasses, injection, smuggling,
     auth gaps, parser/encoder divergence, unbounded resources.
   - **Functionality regression** — does it break legitimate flows? existing
-    tests, edge inputs, the default/flag-off path being byte-identical.
+    tests, edge inputs, default behavior, and unchanged flag-off behavior when required.
   - **Stability** — crashes and unhandled exceptions, null/nil dereferences,
     races/locking, leaked resources (connections, handles, streams), and the
     stack's own async traps — e.g. in .NET: a dropped `CancellationToken`,
@@ -296,11 +317,14 @@ limitation. Prompt the reviewer to challenge the change:
   raise nothing that is only a personal preference.
 - Demand a verdict: **APPROVE / APPROVE WITH NITS / REQUEST CHANGES**, with
   `file:line`, a concrete failing input, and a suggested fix for each finding.
+- Give the reviewer the review findings rubric above. Require severity levels
+  and sorting for all findings.
 - Tell it its final message is the report — it does not talk to the user.
 
 ### b. You triage the findings
 
-This step is yours. Do not forward the review to the coder unchanged. For each
+This step is yours. Do not forward the review to the coder unchanged. Verify
+each finding's severity by impact before deciding its disposition. For each
 finding decide one of:
 
 - **Fix** — real, and in scope. Goes to the coder.
@@ -340,6 +364,7 @@ Leave the loop when **any** of these is true:
 open the PR, and put the unresolved findings in the PR body and the report,
 marked clearly as **unresolved after 3 rounds**. A stuck loop is a signal that
 the plan was wrong — say that in the report.
+Mark any unresolved P0 finding as a blocker that must be fixed before merge.
 
 ## 9. Push and PR
 
