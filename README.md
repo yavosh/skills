@@ -7,6 +7,7 @@ Agent skills for Claude Code and Codex, packaged as a Claude Code plugin.
 | `/yavosh:work` or `$work` in Codex | Takes one issue or problem statement to an open, reviewed PR or MR. A coordinator plans the fix, delegates coding and review when agents are available, and triages findings for up to 3 rounds. |
 | `/yavosh:snapshot` or `$snapshot` in Codex | Saves session state to a unique file. It resumes a selected task or the latest snapshot in a fresh session. |
 | `/yavosh:formal-verify` or `$formal-verify` in Codex | Models risky code in TLA+ and Lean 4. It replays real traces, confirms bugs with failing tests, fixes them, and leaves checks in `specs/check.sh`. With no target, it reports ranked targets without changing code. |
+| `/yavosh:property-test` or `$property-test` in Codex | Tests functional properties against the real implementation with generated inputs, using Ephyra or the project's existing framework. |
 
 ## Install
 
@@ -28,11 +29,11 @@ To install the skills in Codex, run this from the cloned repository:
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
-cp -R skills/work skills/snapshot skills/formal-verify "$HOME/.agents/skills/"
+cp -R skills/work skills/snapshot skills/formal-verify skills/property-test "$HOME/.agents/skills/"
 ```
 
 Copy whole skill directories so `formal-verify/check.sh` is included.
-Invoke them as `$work`, `$snapshot`, or `$formal-verify` in Codex.
+Invoke them as `$work`, `$snapshot`, `$formal-verify`, or `$property-test` in Codex.
 For repository-scoped installation, use `.agents/skills/` in that repository.
 These are the [currently documented Codex skill locations](https://learn.chatgpt.com/docs/build-skills).
 Older installations under `~/.codex/skills` may still work. Avoid keeping duplicate copies with the same skill names.
@@ -51,7 +52,7 @@ For Codex, run these commands from the clone's default branch:
 ```sh
 git pull --ff-only
 mkdir -p "$HOME/.agents/skills"
-cp -R skills/work skills/snapshot skills/formal-verify "$HOME/.agents/skills/"
+cp -R skills/work skills/snapshot skills/formal-verify skills/property-test "$HOME/.agents/skills/"
 ```
 
 Restart Codex if the updated skill does not appear.
@@ -67,6 +68,7 @@ Restart Codex if the updated skill does not appear.
 /yavosh:snapshot list
 /yavosh:formal-verify
 /yavosh:formal-verify the outbox dispatcher
+/yavosh:property-test the batch calculation
 ```
 
 In Codex:
@@ -77,6 +79,7 @@ $snapshot save indent-fix
 $snapshot resume indent-fix
 $formal-verify
 $formal-verify the outbox dispatcher
+$property-test the batch calculation
 ```
 
 Request a batch explicitly to verify multiple targets, with one branch and PR per module.
@@ -88,6 +91,7 @@ Request a batch explicitly to verify multiple targets, with one branch and PR pe
   - Agent delegation is optional. Without it, the coordinator codes and reviews directly.
 - `snapshot`: git, a POSIX shell, and `mktemp`. It stores snapshots under `~/.local/state/agent-snapshots/`, shared across worktrees. Set `SNAPSHOT_DIR` to override the directory or resume existing Claude snapshots.
 - `formal-verify`: git, Java, and `tla2tools.jar`. Missing Java uses the host's package manager. The jar download uses TLA+ v1.7.4. Lean (through `elan`) is installed only when a target needs it. Set `JAVA` or `TLA2TOOLS` for custom paths.
+- `property-test`: the project's property-based testing framework, or Rust and [Ephyra](https://github.com/datadog-labs/ephyra) when Ephyra is selected.
 
 ## Validation
 

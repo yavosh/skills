@@ -20,6 +20,10 @@ Model the code, check the model against real runs, and let the model checker or
 prover find the bug. Then prove the bug in real code, fix it, and prove the fix.
 The output is one fix per module plus a proof that anyone can rerun.
 
+For generated tests of functional properties against the real implementation,
+without a formal model, use `property-test`. Its results complement model
+checks but do not replace proofs or trace replays.
+
 Work without constant check-ins. Ask only when the answer changes scope or risk.
 Examples: which area when two are equally risky, or anything that touches prod or
 shared state. Otherwise pick the top-ranked option, say which one, and proceed.

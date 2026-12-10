@@ -1,6 +1,6 @@
 {
   "name": "yavosh",
-  "description": "Drive an issue to a reviewed PR with an adversarial review loop (work), save or resume session state across /clear (snapshot), and find and prove concurrency bugs with TLA+ models (formal-verify).",
+  "description": "Drive an issue to a reviewed PR with an adversarial review loop (work), save or resume session state across /clear (snapshot), find and prove concurrency bugs with TLA+ models (formal-verify), and test functional properties with generated inputs (property-test).",
   "author": {
     "name": "yavosh",
     "url": "https://github.com/yavosh"
