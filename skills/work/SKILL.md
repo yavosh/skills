@@ -16,8 +16,8 @@ means either. When agent delegation is available, assign implementation to a
 forge state. When delegation is unavailable, implement and review directly;
 report that the review was your own.
 
-Your job is understanding the issue, designing the plan, judging the reviewer's
-findings, and owning git state. Do not delegate the plan or finding triage.
+You own the plan, the final disposition of review findings, and git state.
+Design the plan yourself.
 
 ## Review findings
 
@@ -267,12 +267,16 @@ only the delta.
 
 ### a. Reviewer
 
-If delegation is available, assign an independent **reviewer** agent. Select
-the strongest available model: prefer Fable in Claude Code or `gpt-6-astra` in
-Codex when offered. If selection or execution fails because the model is
-unavailable or out of credits, try the next strongest available model. For
-example, try Opus or `gpt-6.1-sol`. Try each model at most once. Record the
-model that completes the review.
+If delegation is available, assign an independent **reviewer** agent.
+Select models at runtime for both review and judging:
+
+- **Codex:** Select the newest Astra model the agent tool offers.
+- **Claude Code:** Select the newest flagship Claude model the agent tool offers.
+
+Use the tool's rolling alias for that model when available. Otherwise, pass
+the exact identifier from its current model list. If the model is unavailable
+or out of credits, try the next strongest available model. Try each model at
+most once per role when handling failures.
 
 Give the reviewer `git diff <base>...HEAD`; you run git, while it may read repo
 files. Include the absolute worktree path and resolve its source reads there.
@@ -323,9 +327,12 @@ limitation. Prompt the reviewer to challenge the change:
 
 ### b. You triage the findings
 
-This step is yours. Do not forward the review to the coder unchanged. Verify
-each finding's severity by impact before deciding its disposition. For each
-finding decide one of:
+Judge the findings yourself if you are running the preferred model from step 8a.
+Otherwise, when delegation is available, spawn a separate judge using
+the selection rule in step 8a. Give it the issue, plan, reviewed diff, and
+findings. Ask it to verify each severity by impact and recommend a disposition
+with reasons. If no judge can run, triage the findings yourself.
+You decide the final disposition for each finding:
 
 - **Fix** — real, and in scope. Goes to the coder.
 - **Decline** — wrong, or a style preference you disagree with. Record the
@@ -348,7 +355,7 @@ Re-run the gates (step 7).
 
 Ask the same reviewer to review `git diff <prev-sha>..HEAD`. Use the agent's
 follow-up or resume tool. `<prev-sha>` is the commit it last reviewed. If that
-model can no longer run, use the next available reviewer model. Give a replacement
+model can no longer run, select its replacement using step 8a. Give a replacement
 the full diff, issue, plan, and prior findings. If no reviewer is available,
 review the delta yourself. Confirm each finding is closed and no new issue was
 introduced.
@@ -414,7 +421,7 @@ Give a concise summary:
 - **What changed** — one line.
 - **What the review caught** and you fixed before the PR. This is the payoff —
   surface it.
-- **Reviewer model** — name the model used, or disclose a self-review.
+- **Review and judging models** — name the models used. Identify any role the coordinator performed directly.
 - **Declined / deferred / unresolved**, each with the reason.
 - **Non-goals** you named in the plan.
 - **Escalation**, if you flagged one in triage — what the human must decide.
