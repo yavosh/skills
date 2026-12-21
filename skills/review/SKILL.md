@@ -54,10 +54,10 @@ Use these rules in the reviewer prompt, your judgment, and the report.
     `glab auth status --hostname <host>`. The CLI that knows the host decides.
   - No `origin`, or neither CLI knows the host → no forge is in scope.
 - **Confirm auth** for that host with `gh auth status --hostname <host>` or
-  `glab auth status --hostname <host>`. If the CLI is missing, use a configured
-  GitHub or GitLab connector instead. Without forge access, review a branch
-  without PR context, and say so up front. A PR link or number needs forge
-  access; without it, stop and say so.
+  `glab auth status --hostname <host>`. If the CLI is not installed, do not use
+  it. Use a configured GitHub or GitLab connector if one exists. Without forge
+  access, review without PR context, and say so up front. A PR link or number
+  still works: step 1 fetches its head with git.
 - `git status` — note pre-existing dirt. Other agent sessions may share this
   checkout. The review never changes its files, index, or branch.
 - Create a temporary directory outside the repo for review inputs. Use the
@@ -76,7 +76,7 @@ Parse the invocation argument:
   - GitHub → `git fetch origin pull/<N>/head`
   - GitLab → `git fetch origin merge-requests/<N>/head`
 
-If a forge is in scope, read the PR. For a branch, look up its open PR:
+If you have forge access, read the PR. For a branch, look up its open PR:
 
 - GitHub →
   `gh pr view <N | branch> --json number,title,body,url,baseRefName,headRefOid,closingIssuesReferences`.
@@ -85,8 +85,9 @@ If a forge is in scope, read the PR. For a branch, look up its open PR:
 
 If there is no PR, say so. `<target>` is the PR's target branch, else the
 default branch from `git symbolic-ref refs/remotes/origin/HEAD`. `<head>` is
-the PR's head SHA for a PR argument, else `git rev-parse <branch>`. Record
-`<base>`:
+the PR's head SHA for a PR argument, else `git rev-parse <branch>`. Without
+forge access, `<head>` for a PR argument is `git rev-parse FETCH_HEAD` right
+after the fetch. Record `<base>`:
 
 ```sh
 git fetch origin <target>

@@ -95,7 +95,7 @@ Request a batch explicitly to verify multiple targets, with one branch and PR pe
   - git and an authenticated [GitHub CLI](https://cli.github.com/) (`gh`) for GitHub PRs. GitLab MRs use git push options.
   - Agent delegation is optional. Without it, the coordinator codes and reviews directly.
 - `review`:
-  - git, plus an authenticated `gh` for GitHub PRs or `glab` for GitLab MRs. Without forge access, it reviews a branch without PR context.
+  - git. An authenticated `gh` (GitHub) or `glab` (GitLab) adds PR or MR context. Without it, the skill fetches the PR or MR head with git and reviews it without that context.
   - Agent delegation with two model tiers: the newest Fable and Opus models in Claude Code, and the newest Astra and Sol models in Codex. With one model, the comparison is skipped. Without delegation, the coordinator reviews alone.
 - `snapshot`: git, a POSIX shell, and `mktemp`. It stores snapshots under `~/.local/state/agent-snapshots/`, shared across worktrees. Set `SNAPSHOT_DIR` to override the directory or resume existing Claude snapshots.
 - `formal-verify`: git, Java, and `tla2tools.jar`. Missing Java uses the host's package manager. The jar download uses TLA+ v1.7.4. Lean (through `elan`) is installed only when a target needs it. Set `JAVA` or `TLA2TOOLS` for custom paths.
