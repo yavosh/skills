@@ -271,10 +271,11 @@ If delegation is available, assign an independent **reviewer** agent.
 Select models at runtime for both review and judging:
 
 - **Codex:** Select the newest Astra model the agent tool offers.
-- **Claude Code:** Select the newest flagship Claude model the agent tool offers.
+- **Claude Code:** Select the newest Fable model the agent tool offers.
 
-Use the tool's rolling alias for that model when available. Otherwise, pass
-the exact identifier from its current model list. If the model is unavailable
+Use the tool's rolling alias when available, because it tracks the newest
+model. In Claude Code, pass `model: fable`. Otherwise, pass the exact
+identifier from the tool's current model list. If the model is unavailable
 or out of credits, try the next strongest available model. Try each model at
 most once per role when handling failures.
 
